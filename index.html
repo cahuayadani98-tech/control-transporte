@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>B&M LOGÍSTICA Y DISTRIBUCIÓN</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0;}
+body,html{height:100%;}
+
+/* LOGIN */
+.login{height:100vh;display:flex;justify-content:center;align-items:center;background:#0f172a;}
+.login-container{display:flex;width:850px;height:450px;background:white;border-radius:15px;overflow:hidden;box-shadow:0 15px 40px rgba(0,0,0,0.3);}
+.login-left{flex:1;background-image:url('camion.jpg');background-size:cover;background-position:center;padding:30px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;}
+.login-left::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.45);}
+.login-left h1{font-size:28px;font-weight:bold;color:white;position:relative;z-index:1;text-shadow:2px 2px 8px rgba(0,0,0,0.8);}
+.login-left p{font-size:16px;color:white;position:relative;z-index:1;text-shadow:1px 1px 6px rgba(0,0,0,0.7);}
+.login-box{flex:1;padding:40px;display:flex;flex-direction:column;justify-content:center;background:white;}
+.login-box h2{margin-bottom:18px;color:#1e3a8a;}
+.login-box input{padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:6px;font-size:14px;}
+.login-box input:focus{border-color:#2563eb;outline:none;}
+.login-box button{margin-top:10px;padding:10px;background:#2563eb;color:white;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
+.login-box button:hover{background:#1e40af;}
+.error{margin-top:8px;color:#dc2626;font-size:14px;}
+
+/* REGISTRO DE USUARIO */
+#registroUsuarioPage{display:none; padding:20px; max-width:400px; margin:auto;}
+#registroUsuarioPage input{padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6px;}
+#registroUsuarioPage button{padding:10px;width:100%;background:#16a34a;color:white;border:none;border-radius:6px;cursor:pointer;font-weight:bold;margin-top:10px;}
+#registroUsuarioPage button:hover{background:#15803d;}
+
+/* REGISTRO DE TRANSPORTE */
+
+#registroPage{display:none;padding:20px;background:#f4f6f8;min-height:100vh;}
+.registro-container{max-width:1200px;margin:auto;background:white;padding:22px;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+.registro-container h2{text-align:center;margin-bottom:18px;}
+.form-registro{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px;}
+.form-registro input,.form-registro select{padding:10px;border:1px solid #ccc;border-radius:6px;}
+.registro-container button{padding:12px;width:220px;background:#16a34a;color:white;border:none;border-radius:6px;cursor:pointer;font-weight:bold;margin-top:10px;}
+.registro-container button:hover{background:#15803d;}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;}
+th{background:#2563eb;color:white;padding:8px;}
+td{border:1px solid #ccc;padding:7px;text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login">
+<div class="login-container">
+    <div class="login-left">
+        <h1>B&M LOGÍSTICA Y DISTRIBUCIÓN</h1>
+        <p>Bienvenido al sistema profesional de control de transporte</p>
+    </div>
+    <div class="login-box">
+        <h2>Iniciar Sesión</h2>
+        <input type="text" id="user" placeholder="Usuario">
+        <input type="password" id="pass" placeholder="Contraseña">
+        <button onclick="login()">Ingresar</button>
+        <button onclick="mostrarRegistroUsuario()">Registrarse</button>
+        <div id="error" class="error"></div>
+    </div>
+</div>
+</div>
+
+<!-- REGISTRO DE USUARIOS -->
+<div id="registroUsuarioPage">
+  <h2>Registrar Nuevo Usuario</h2>
+  <input type="text" id="nuevoUsuario" placeholder="Nombre de usuario">
+  <input type="password" id="nuevaClave" placeholder="Contraseña">
+  <button onclick="crearUsuario()">Registrar</button>
+  <div id="mensajeRegistro" style="margin-top:8px; color:green;"></div>
+</div>
+
+<!-- REGISTRO DE TRANSPORTE -->
+<div id="registroPage">
+<div class="registro-container">
+<h2>Registro de Transporte</h2>
+<div id="dashboard" style="margin-bottom:20px;background:#e0f2fe;padding:12px;border-radius:8px;">
+  <h3>Dashboard</h3>
+  <div><b>Usuarios conectados:</b> <span id="usuariosConectados">-</span></div>
+  <div><b>Total registros:</b> <span id="totalRegistros">0</span></div>
+  <div><b>Total cobro por destino:</b></div>
+  <ul id="totalCobroPorDestino"></ul>
+</div>
+<div><b>Usuario conectado: <span id="usuarioConectado"></span></b></div>
+
+<div class="form-registro">
+    <input type="date" id="fecha" required>
+    <select id="destino" required>
+        <option value="">Destino</option>
+        <option>El alto</option>
+        <option>Sopocachi</option>
+        <option>Oruro</option>
+        <option>Potosi</option>
+        <option>Sucre</option>
+        <option>Tarija</option>
+        <option>Cochabamba</option>
+        <option>Remanzo</option>
+        <option>PLAN 3000</option>
+        <option>La guardia</option>
+        <option>Montero</option>
+    </select>
+
+    <select id="empresa" required>
+        <option value="">Empresa</option>
+        <option>Honesty Food</option>
+        <option>Integral Nat</option>
+        <option>Indalim</option>
+    </select>
+
+    <input type="text" id="producto" placeholder="Producto" required>
+    <input type="number" id="cantidad" placeholder="Cantidad" required>
+    <input type="text" id="nota" placeholder="Nota de Salida" required>
+    <input type="text" id="acta" placeholder="Acta de Conformidad" required>
+    <input type="number" id="kilos" placeholder="Kilos" required>
+</div>
+
+<button onclick="registrarDato()">Registrar</button>
+<button onclick="exportExcel()">Planilla de Cobro</button>
+
+<table>
+<thead>
+<tr>
+<th>Fecha</th><th>Destino</th><th>Empresa</th><th>Producto</th><th>Cantidad</th>
+<th>Nota</th><th>Acta</th><th>Kilos</th><th>Precio (Bs)</th><th>Cobro (Bs)</th><th>Usuario</th>
+</tr>
+</thead>
+<tbody id="tablaRegistros"></tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+let registros=[];
+const precios={"El alto":0.50,"Sopocachi":0.60,"Oruro":1.20,"Potosi":1.80,"Sucre":1.70,"Tarija":2.10,"Cochabamba":1.30,"Remanzo":2,"PLAN 3000":2,"La guardia":2,"Montero":2};
+
+// Mostrar registro de usuarios
+function mostrarRegistroUsuario() {
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("registroUsuarioPage").style.display = "block";
+}
+
+// Crear nuevo usuario
+function crearUsuario() {
+    const u = document.getElementById("nuevoUsuario").value;
+    const c = document.getElementById("nuevaClave").value;
+    if(u && c){
+        let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+        if(usuarios.some(x=>x.usuario===u)){
+            document.getElementById("mensajeRegistro").style.color = "red";
+            document.getElementById("mensajeRegistro").textContent = "Usuario ya existe";
+            return;
+        }
+        usuarios.push({usuario:u, clave:c});
+        localStorage.setItem("usuarios", JSON.stringify(usuarios));
+        document.getElementById("mensajeRegistro").style.color = "green";
+        document.getElementById("mensajeRegistro").textContent = "Usuario registrado correctamente!";
+        document.getElementById("nuevoUsuario").value="";
+        document.getElementById("nuevaClave").value="";
+    }
+}
+
+// Login
+function login() {
+    const u=document.getElementById("user").value;
+    const p=document.getElementById("pass").value;
+    const err=document.getElementById("error");
+
+    let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+    if(!usuarios.some(x=>x.usuario==="admin")) usuarios.push({usuario:"admin",clave:"1234"});
+    if(!usuarios.some(x=>x.usuario==="empleado1")) usuarios.push({usuario:"empleado1",clave:"abcd"});
+
+    const found=usuarios.find(x=>x.usuario===u && x.clave===p);
+    if(found){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("registroPage").style.display="block";
+        localStorage.setItem("usuarioConectado", u);
+        document.getElementById("usuarioConectado").textContent = u;
+
+        cargarRegistros();
+        err.textContent="";
+    } else err.textContent="Usuario o contraseña incorrectos";
+}
+// Guardar usuario conectado en lista de usuarios
+function agregarUsuarioConectado(usuario){
+    let usuarios = JSON.parse(localStorage.getItem("usuariosConectados")) || [];
+    if(!usuarios.includes(usuario)) usuarios.push(usuario);
+    localStorage.setItem("usuariosConectados", JSON.stringify(usuarios));
+    actualizarDashboard();
+}
+
+// Actualizar dashboard
+function actualizarDashboard(){
+    // Usuarios conectados
+    let usuarios = JSON.parse(localStorage.getItem("usuariosConectados")) || [];
+    document.getElementById("usuariosConectados").textContent = usuarios.join(", ") || "-";
+
+    // Total registros
+    document.getElementById("totalRegistros").textContent = registros.length;
+
+    // Cobro por destino
+    const cobroDestino = {};
+    registros.forEach(r=>{
+        cobroDestino[r.d] = (cobroDestino[r.d] || 0) + parseFloat(r.cobro);
+    });
+    const ul = document.getElementById("totalCobroPorDestino");
+    ul.innerHTML = "";
+    for(const destino in cobroDestino){
+        ul.innerHTML += `<li>${destino}: ${cobroDestino[destino].toFixed(2)} Bs</li>`;
+    }
+}
+
+// Modifica login() para agregar usuario al Dashboard
+function login() {
+    const u=document.getElementById("user").value;
+    const p=document.getElementById("pass").value;
+    const err=document.getElementById("error");
+
+    let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+    if(!usuarios.some(x=>x.usuario==="admin")) usuarios.push({usuario:"admin",clave:"1234"});
+    if(!usuarios.some(x=>x.usuario==="empleado1")) usuarios.push({usuario:"empleado1",clave:"abcd"});
+
+    const found=usuarios.find(x=>x.usuario===u && x.clave===p);
+    if(found){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("registroPage").style.display="block";
+        localStorage.setItem("usuarioConectado", u);
+        document.getElementById("usuarioConectado").textContent = u;
+
+        agregarUsuarioConectado(u); // <--- agrega al Dashboard
+        cargarRegistros();
+        err.textContent="";
+    } else err.textContent="Usuario o contraseña incorrectos";
+}
+
+// Modifica registrarDato() para actualizar Dashboard
+function registrarDato(){
+    const f=document.getElementById("fecha").value;
+    const d=document.getElementById("destino").value;
+    const e=document.getElementById("empresa").value;
+    const pr=document.getElementById("producto").value;
+    const ca=document.getElementById("cantidad").value;
+    const no=document.getElementById("nota").value;
+    const ac=document.getElementById("acta").value;
+    const ki=parseFloat(document.getElementById("kilos").value);
+    const precio=precios[d]||0;
+    const cobro=(ki*precio).toFixed(2);
+    const usuario = localStorage.getItem("usuarioConectado") || "Desconocido";
+
+    registros.push({f,d,e,pr,ca,no,ac,ki,precio,cobro,usuario});
+    localStorage.setItem("registrosTransporte", JSON.stringify(registros));
+    mostrarRegistros();
+    actualizarDashboard(); // <--- actualizar estadísticas
+}
+// Registrar transporte
+function registrarDato(){
+    const f=document.getElementById("fecha").value;
+    const d=document.getElementById("destino").value;
+    const e=document.getElementById("empresa").value;
+    const pr=document.getElementById("producto").value;
+    const ca=document.getElementById("cantidad").value;
+    const no=document.getElementById("nota").value;
+    const ac=document.getElementById("acta").value;
+    const ki=parseFloat(document.getElementById("kilos").value);
+    const precio=precios[d]||0;
+    const cobro=(ki*precio).toFixed(2);
+    const usuario = localStorage.getItem("usuarioConectado") || "Desconocido";
+
+    registros.push({f,d,e,pr,ca,no,ac,ki,precio,cobro,usuario});
+
+    // Guardar automáticamente en localStorage
+    localStorage.setItem("registrosTransporte", JSON.stringify(registros));
+
+    mostrarRegistros();
+}
+
+// Mostrar registros
+function mostrarRegistros(){
+    const tbody=document.getElementById("tablaRegistros");
+    tbody.innerHTML="";
+    registros.forEach(r=>{
+        tbody.innerHTML+=`<tr>
+<td>${r.f}</td><td>${r.d}</td><td>${r.e}</td><td>${r.pr}</td><td>${r.ca}</td>
+<td>${r.no}</td><td>${r.ac}</td><td>${r.ki}</td><td>${r.precio}</td><td>${r.cobro}</td><td>${r.usuario}</td>
+</tr>`;
+    });
+}
+
+// Cargar registros guardados
+function cargarRegistros() {
+    registros = JSON.parse(localStorage.getItem("registrosTransporte")) || [];
+    mostrarRegistros();
+}
+
+// Exportar Excel profesional
+function exportExcel(){
+    const wb = XLSX.utils.book_new();
+    const data = [["Fecha","Destino","Empresa","Producto","Cantidad","Nota","Acta","Kilos","Precio (Bs)","Cobro (Bs)","Usuario"]];
+    registros.forEach(r=>data.push([r.f,r.d,r.e,r.pr,r.ca,r.no,r.ac,r.ki,r.precio,r.cobro,r.usuario]));
+    const ws = XLSX.utils.aoa_to_sheet(data);
+
+    // Encabezados estilizados
+    const range = XLSX.utils.decode_range(ws['!ref']);
+    for(let C = range.s.c; C <= range.e.c; ++C){
+        const cell = XLSX.utils.encode_cell({r:0,c:C});
+        if(!ws[cell]) continue;
+        ws[cell].s = {font:{bold:true,color:{rgb:"FFFFFFFF"}},fill:{fgColor:{rgb:"FF2563EB"}},alignment:{horizontal:"center"}};
+    }
+
+    // Bordes y moneda
+    for(let R=0; R<=range.e.r; R++){
+        for(let C=0; C<=range.e.c; C++){
+            const cell = XLSX.utils.encode_cell({r:R,c:C});
+            if(!ws[cell]) continue;
+            ws[cell].s = ws[cell].s || {};
+            ws[cell].s.border = {top:{style:"thin",color:{rgb:"FF000000"}},bottom:{style:"thin",color:{rgb:"FF000000"}},left:{style:"thin",color:{rgb:"FF000000"}},right:{style:"thin",color:{rgb:"FF000000"}}};
+            if(C===8 || C===9 && R>0) ws[cell].z = "0.00 \"Bs\""; // Precio y Cobro formato Bs
+        }
+    }
+
+    ws['!autofilter'] = { ref: ws['!ref'] };
+    XLSX.utils.book_append_sheet(wb, ws, "Planilla de Cobro");
+    XLSX.writeFile(wb, "Planilla_de_Cobro.xlsx");
+}
+
+// TECLADO: Enter y Tab
+document.addEventListener("keydown",ev=>{
+    if(ev.key==="Enter" && document.getElementById("loginPage").style.display!=="none"){
+        login();
+    }
+});
+</script>
+</body>
+</html>
